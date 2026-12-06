@@ -6,10 +6,6 @@
   </a>
 
   <p align="center">
-    <img alt="App Icon" src="./assets/icon.png" width="120" style="border-radius: 24px;" />
-  </p>
-
-  <p align="center">
     <strong>A modern, batteries-included Expo SDK 58 & React Native 0.88 starter template built for speed, strict type safety, and seamless developer experience — powered by Bun, Uniwind (Tailwind CSS v4), Expo Router, TanStack Query, Zustand, and MMKV.</strong>
   </p>
 
