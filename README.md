@@ -139,7 +139,7 @@ I actively maintain and refine this template as the Expo and React Native ecosys
 
 ## 🙏 Acknowledgments & License
 
-Originally inspired by the architecture of the [Obytes React Native Template](https://github.com/obytes/react-native-template-obytes), customized and upgraded by **Sameer Amjad** for **Expo SDK 58**, **Uniwind**, and **Bun**.
+Originally inspired by the architecture of the [Obytes React Native Template](https://github.com/obytes/react-native-template-obytes), customized and upgraded by **Sameer** for **Expo SDK 58**, **Uniwind**, and **Bun**.
 
 This project is **MIT** licensed.
 
@@ -148,7 +148,7 @@ This project is **MIT** licensed.
   <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%" />
 
   <p>
-    Built & maintained by <a href="https://github.com/Sameer78984"><strong>Sameer Amjad</strong></a> • <a href="https://sameer-swe.dev">sameer-swe.dev</a>
+    Built & maintained by <a href="https://github.com/Sameer78984"><strong>Sameer</strong></a> • <a href="https://sameer-swe.dev">sameer-swe.dev</a>
   </p>
 
 </div>
