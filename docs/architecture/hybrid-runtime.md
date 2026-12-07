@@ -71,5 +71,34 @@ Expo Go** — that is the entire point of the fallback paths. `react-native-rest
 is excluded from `expo.doctor.reactNativeDirectoryCheck` in `package.json` for
 this reason.
 
+### Worklets must stay on 0.13.x in the JS bundle
+
+This is the one that's easy to break with a casual `bun upgrade`:
+
+- Expo Go 58 ships the **native** `react-native-worklets` binary frozen at
+  `0.13.0`. It cannot be recompiled for Expo Go.
+- `react-native-reanimated@4.7.1` declares `react-native-worklets@0.13.x` as a
+  dependency — so the SDK-matched native version is the 0.13 line.
+- The **JS** `react-native-worklets` runs a `checkCppVersion()` guard at module
+  load that compares its `jsVersion` against the native `_WORKLETS_VERSION_CPP`
+  and **throws on a major/minor mismatch**. The guard compares major.minor and
+  skips the patch, so JS `0.13.2` matches native `0.13.0`, but JS `0.14.x`
+  does **not** and throws.
+- The crash is module-level (fired through
+  `react-native-gesture-handler` → `@gorhom/bottom-sheet`, both imported by
+  `src/app/_layout.tsx`), so it kills the whole app in Expo Go and cascades into
+  `expo-router` "missing the required default export" warnings and a
+  `Cannot read property 'ErrorBoundary' of undefined` error. The route warnings
+  are a *symptom*, not the cause.
+
+**Rule:** keep the top-level `react-native-worklets` pin on `0.13.x` (currently
+`0.13.2`). Do **not** let a bulk upgrade float it to `0.14+` while you're on
+SDK 58 / reanimated 4.7.x — it will re-break Expo Go. It is deliberately listed
+in `expo.install.exclude` so `bunx expo install` won't auto-bump it against the
+SDK. When you do bump the SDK and `react-native-reanimated`, re-check the
+`react-native-worklets` version reanimated declares and move the pin with it.
+
 ---
-Last verified against: `expo@^58.0.0`, `react-native@0.88.1`, `bun@1.x` — 2026-12-07
+Last verified against: `expo@^58.0.0`, `react-native@0.88.1`,
+`react-native-worklets@0.13.2` (JS) vs Expo Go native `0.13.0`, `bun@1.x` —
+2026-12-07
