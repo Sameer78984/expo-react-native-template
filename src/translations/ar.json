@@ -1,9 +1,9 @@
 {
   "onboarding": {
-    "message": "مرحبا بكم في موقع تطبيق obytes"
+    "message": "مرحبا بكم في تطبيق {{appName}}"
   },
   "settings": {
-    "about": "حول التطبيق ",
+    "about": "حول التطبيق",
     "app_name": "اسم التطبيق",
     "arabic": "عربي",
     "english": "إنجليزي",
@@ -22,12 +22,12 @@
     "theme": {
       "dark": "مظلم",
       "light": "خفيفة",
-      "system": "System",
+      "system": "النظام",
       "title": "سمة"
     },
     "title": "إعدادات",
     "version": "إصدار",
     "website": "موقع الكتروني"
   },
-  "welcome": "test arabic"
+  "welcome": "مرحبا بكم في تطبيق {{appName}}"
 }

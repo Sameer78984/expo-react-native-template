@@ -53,7 +53,7 @@ const selectTv = tv({
   },
 });
 
-const List = Platform.OS === 'web' ? FlashList : BottomSheetFlatList;
+const List: any = Platform.OS === 'web' ? FlashList : BottomSheetFlatList;
 
 export type OptionType = { label: string; value: string | number };
 

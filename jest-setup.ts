@@ -1,5 +1,8 @@
 /* eslint-disable ts/ban-ts-comment */
 /* eslint-disable no-restricted-globals */
+// Mock AsyncStorage (used by the hybrid storage fallback in Expo Go / test envs)
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
 // Mock react-native-worklets first
 jest.mock('react-native-worklets', () => ({

@@ -1,15 +1,13 @@
 import type { ConfigContext, ExpoConfig } from '@expo/config';
-
 import type { AppIconBadgeConfig } from 'app-icon-badge/types';
+
+import packageJSON from './package.json';
 
 import 'tsx/cjs';
 
 // adding lint exception as we need to import tsx/cjs before env.ts is imported
 // eslint-disable-next-line perfectionist/sort-imports
 import Env from './env';
-
-const EXPO_ACCOUNT_OWNER = 'obytes';
-const EAS_PROJECT_ID = 'c3e1075b-6fe7-4686-aa49-35b46a229044';
 
 const appIconBadgeConfig: AppIconBadgeConfig = {
   enabled: Env.EXPO_PUBLIC_APP_ENV !== 'production',
@@ -31,9 +29,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: Env.EXPO_PUBLIC_NAME,
   description: `${Env.EXPO_PUBLIC_NAME} Mobile App`,
-  owner: EXPO_ACCOUNT_OWNER,
   scheme: Env.EXPO_PUBLIC_SCHEME,
-  slug: 'obytesapp',
+  slug: packageJSON.name || 'my-app',
   version: Env.EXPO_PUBLIC_VERSION.toString(),
   orientation: 'portrait',
   icon: './assets/icon.png',
@@ -58,7 +55,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       backgroundColor: '#2E3C4B',
     },
     package: Env.EXPO_PUBLIC_PACKAGE,
-  },
+    // Expo SDK 58 supports edge-to-edge; the @expo/config type lags behind, so widen it
+    edgeToEdgeEnabled: true,
+  } as ExpoConfig['android'] & { edgeToEdgeEnabled: boolean },
   web: {
     favicon: './assets/favicon.png',
     bundler: 'metro',
@@ -116,9 +115,4 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-status-bar',
     ['app-icon-badge', appIconBadgeConfig],
   ],
-  extra: {
-    eas: {
-      projectId: EAS_PROJECT_ID,
-    },
-  },
 });

@@ -104,7 +104,7 @@ export function Button({ ref, label: text, loading = false, variant = 'default',
       disabled={disabled || loading}
       className={styles.container({ className })}
       {...props}
-      ref={ref}
+      ref={ref as any}
       testID={testID}
     >
       {props.children

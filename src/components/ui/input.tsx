@@ -84,7 +84,7 @@ export function Input({ ref, ...props }: NInputProps & { ref?: React.Ref<NTextIn
       )}
       <NTextInput
         testID={testID}
-        ref={ref}
+        ref={ref as any}
         placeholderTextColor={colors.neutral[400]}
         className={styles.input()}
         onBlur={onBlur}

@@ -1,4 +1,5 @@
 import Env from 'env';
+import { openURL } from 'expo-linking';
 import { useUniwind } from 'uniwind';
 
 import {
@@ -70,12 +71,16 @@ export function SettingsScreen() {
             <SettingsItem
               text="settings.github"
               icon={<Github color={iconColor} />}
-              onPress={() => {}}
+              onPress={() => {
+                openURL('https://github.com/Sameer78984/expo-react-native-template');
+              }}
             />
             <SettingsItem
               text="settings.website"
               icon={<Website color={iconColor} />}
-              onPress={() => {}}
+              onPress={() => {
+                openURL('https://sameer-swe.dev');
+              }}
             />
           </SettingsContainer>
 

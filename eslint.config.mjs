@@ -121,6 +121,17 @@ export default antfu(
     },
   },
 
+  // Markdown files: core line-counting rules crash on markdown processors
+  // (sourceCode.getAllComments is not a function), so relax them here.
+  {
+    files: ['**/*.md', '**/*.mdx'],
+    rules: {
+      'max-lines-per-function': 'off',
+      'max-lines': 'off',
+      'max-lines-per-file': 'off',
+    },
+  },
+
   // i18n JSON validation
   {
     files: ['src/translations/*.json'],

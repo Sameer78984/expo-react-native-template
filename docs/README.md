@@ -1,51 +1,36 @@
-# Starlight Starter Kit: Basics
+# docs/
 
-```
-npm create astro@latest -- --template starlight
-```
+TL;DR: this folder is where every non-obvious thing about this codebase is written down.
+Code and docs must stay **1:1** — if you change what a doc describes, update the doc in
+the same commit.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/starlight/tree/main/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/starlight/tree/main/examples/basics)
+## Layout
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+- `architecture/` — how the app is put together and why
+- `performance/` — rules and notes that keep the app fast
+- `conventions/` — the "we do it this way" stuff (imports, naming, env, tests)
+- `release/` — build, ship, and update the app
 
-## 🚀 Project Structure
+## The 1:1 rule
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
+A future agent (or you, in six months) reads these docs instead of archaeology.
+Three rules keep that promise:
 
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   ├── docs/
-│   │   └── config.ts
-│   └── env.d.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
-```
+1. **Same commit.** Code change and doc change land together. No "I'll update the doc
+   later."
+2. **No stale docs.** If a doc no longer matches the code, delete or rewrite it — a wrong
+   doc is worse than a missing one.
+3. **Index stays current.** `AGENTS.md` has a "docs/ index" table. Adding, removing, or
+   renaming a doc means updating that table in the same commit.
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+## What "documented" means
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
+A pattern counts as documented when a new agent can implement it correctly using only
+this folder + `CLAUDE.md` + `AGENTS.md`, without asking anyone. If you had to ask, the
+doc is missing — write it.
 
-Static assets, like favicons, can be placed in the `public/` directory.
+## Doc format
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:3000`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+- TL;DR line at the top (readable in under 10 seconds)
+- One topic per file; split files over ~300 lines
+- A "Last verified against" footer: `expo@<ver>`, `react-native@<ver>`, `bun@<ver>`, date

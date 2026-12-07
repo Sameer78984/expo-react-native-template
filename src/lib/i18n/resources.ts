@@ -10,4 +10,5 @@ export const resources = {
   },
 };
 
+export type DefaultLocale = typeof resources.en.translation;
 export type Language = keyof typeof resources;

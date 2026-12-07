@@ -2,7 +2,15 @@ import z from 'zod';
 
 import packageJSON from './package.json';
 
-// Single unified environment schema
+const NON_ALNUM = /[^a-z0-9]/g;
+
+function sanitizeName(name: string): string {
+  return name.toLowerCase().replace(NON_ALNUM, '');
+}
+
+const SANITIZED_NAME = sanitizeName(packageJSON.name);
+const REVERSE_DOMAIN = 'com.sameer';
+
 const envSchema = z.object({
   EXPO_PUBLIC_APP_ENV: z.enum(['development', 'preview', 'production']),
   EXPO_PUBLIC_NAME: z.string(),
@@ -19,34 +27,34 @@ const envSchema = z.object({
   APP_BUILD_ONLY_VAR: z.string().optional(),
 });
 
-// Config records per environment
 const EXPO_PUBLIC_APP_ENV = (process.env.EXPO_PUBLIC_APP_ENV
   ?? 'development') as z.infer<typeof envSchema>['EXPO_PUBLIC_APP_ENV'];
 
 const BUNDLE_IDS = {
-  development: 'com.obytes.development',
-  preview: 'com.obytes.preview',
-  production: 'com.obytes',
+  development: `${REVERSE_DOMAIN}.${SANITIZED_NAME}.development`,
+  preview: `${REVERSE_DOMAIN}.${SANITIZED_NAME}.preview`,
+  production: `${REVERSE_DOMAIN}.${SANITIZED_NAME}`,
 } as const;
 
 const PACKAGES = {
-  development: 'com.obytes.development',
-  preview: 'com.obytes.preview',
-  production: 'com.obytes',
+  development: `${REVERSE_DOMAIN}.${SANITIZED_NAME}.development`,
+  preview: `${REVERSE_DOMAIN}.${SANITIZED_NAME}.preview`,
+  production: `${REVERSE_DOMAIN}.${SANITIZED_NAME}`,
 } as const;
 
 const SCHEMES = {
-  development: 'obytesApp',
-  preview: 'obytesApp.preview',
-  production: 'obytesApp',
+  development: `${SANITIZED_NAME}`,
+  preview: `${SANITIZED_NAME}.preview`,
+  production: `${SANITIZED_NAME}`,
 } as const;
 
-const NAME = 'ObytesApp';
+const NAME = packageJSON.name
+  .split('-')
+  .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+  .join(' ');
 
-// Check if strict validation is required (before prebuild)
 const STRICT_ENV_VALIDATION = process.env.STRICT_ENV_VALIDATION === '1';
 
-// Build env object
 const _env: z.infer<typeof envSchema> = {
   EXPO_PUBLIC_APP_ENV,
   EXPO_PUBLIC_NAME: NAME,

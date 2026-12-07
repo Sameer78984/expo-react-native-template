@@ -1,11 +1,11 @@
 import { useForm } from '@tanstack/react-form';
 
 import * as React from 'react';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import * as z from 'zod';
-
 import { Button, Input, Text, View } from '@/components/ui';
+
 import { getFieldError } from '@/components/ui/form-utils';
+import { KeyboardAwareScrollView } from '@/components/ui/keyboard-aware-scroll-view';
 
 const schema = z.object({
   name: z.string().optional(),
@@ -46,10 +46,9 @@ export function LoginForm({ onSubmit = () => {} }: LoginFormProps) {
   });
 
   return (
-    <KeyboardAvoidingView
+    <KeyboardAwareScrollView
       style={{ flex: 1 }}
-      behavior="padding"
-      keyboardVerticalOffset={10}
+      keyboardShouldPersistTaps="handled"
     >
       <View className="flex-1 justify-center p-4">
         <View className="items-center justify-center">
@@ -122,6 +121,6 @@ export function LoginForm({ onSubmit = () => {} }: LoginFormProps) {
           )}
         />
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScrollView>
   );
 }

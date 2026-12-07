@@ -1,21 +1,21 @@
 import type TranslateOptions from 'i18next';
-import type { Language, resources } from './resources';
+import type { DefaultLocale, Language } from './resources';
 import type { RecursiveKeyOf } from './types';
+import { getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import memoize from 'lodash.memoize';
-import { useCallback } from 'react';
+import * as React from 'react';
+import { initReactI18next } from 'react-i18next';
+
 import { I18nManager, NativeModules, Platform } from 'react-native';
-
-import { useMMKVString } from 'react-native-mmkv';
-import RNRestart from 'react-native-restart';
 import { storage } from '../storage';
+import { resources } from './resources';
 
-type DefaultLocale = typeof resources.en.translation;
 export type TxKeyPath = RecursiveKeyOf<DefaultLocale>;
 
 export const LOCAL = 'local';
 
-export const getLanguage = () => storage.getString(LOCAL); // 'Marc' getItem<Language | undefined>(LOCAL);
+export const getLanguage = () => storage.getString(LOCAL);
 
 export const translate = memoize(
   (key: TxKeyPath, options = undefined) =>
@@ -34,8 +34,9 @@ export function changeLanguage(lang: Language) {
   }
   if (Platform.OS === 'ios' || Platform.OS === 'android') {
     if (__DEV__)
-      NativeModules.DevSettings.reload();
-    else RNRestart.restart();
+      NativeModules.DevSettings?.reload();
+    else
+      window.location.reload();
   }
   else if (Platform.OS === 'web') {
     window.location.reload();
@@ -43,16 +44,36 @@ export function changeLanguage(lang: Language) {
 }
 
 export function useSelectedLanguage() {
-  const [language, setLang] = useMMKVString(LOCAL);
-
-  const setLanguage = useCallback(
-    (lang: Language) => {
-      setLang(lang);
-      if (lang !== undefined)
-        changeLanguage(lang as Language);
-    },
-    [setLang],
+  const [language, setLanguage] = React.useState<Language | undefined>(() =>
+    getLanguage() as Language | undefined,
   );
 
-  return { language: language as Language, setLanguage };
+  const applyLanguage = React.useCallback(
+    (lang: Language) => {
+      setLanguage(lang);
+      storage.set(LOCAL, lang);
+      changeLanguage(lang);
+    },
+    [setLanguage],
+  );
+
+  return { language, setLanguage: applyLanguage };
 }
+
+i18n.use(initReactI18next).init({
+  resources,
+  lng: getLanguage() || getLocales()[0]?.languageTag,
+  fallbackLng: 'en',
+  compatibilityJSON: 'v4',
+
+  interpolation: {
+    escapeValue: false,
+  },
+});
+
+export const isRTL: boolean = i18n.dir() === 'rtl';
+
+I18nManager.allowRTL(isRTL);
+I18nManager.forceRTL(isRTL);
+
+export default i18n;

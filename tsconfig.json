@@ -6,6 +6,7 @@
       "@/*": ["./src/*"],
       "@env": ["env.ts"]
     },
+    "ignoreDeprecations": "6.0",
     "checkJs": true,
     "strict": true,
     "esModuleInterop": true

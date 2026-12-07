@@ -8,12 +8,12 @@ import * as React from 'react';
 import { StyleSheet } from 'react-native';
 import FlashMessage from 'react-native-flash-message';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useThemeConfig } from '@/components/ui/use-theme-config';
 import { hydrateAuth } from '@/features/auth/use-auth-store';
-
 import { APIProvider } from '@/lib/api';
+
 import { loadSelectedTheme } from '@/lib/hooks/use-selected-theme';
+import { isExpoGo } from '@/lib/runtime';
 // Import  global CSS file
 import '../global.css';
 
@@ -35,14 +35,14 @@ SplashScreen.setOptions({
 });
 
 export default function RootLayout() {
-  const hasHiddenSplash = React.useRef(false);
+  const hasHiddenSplashRef = React.useRef(false);
 
   const onLayoutRootView = React.useCallback(() => {
-    if (hasHiddenSplash.current) {
+    if (hasHiddenSplashRef.current) {
       return;
     }
 
-    hasHiddenSplash.current = true;
+    hasHiddenSplashRef.current = true;
     SplashScreen.hide();
   }, []);
 
@@ -72,19 +72,39 @@ function Providers({
       // eslint-disable-next-line better-tailwindcss/no-unknown-classes
       className={theme.dark ? `dark` : undefined}
     >
-      <KeyboardProvider>
-        <ThemeProvider value={theme}>
-          <APIProvider>
-            <BottomSheetModalProvider>
-              {children}
-              <FlashMessage position="top" />
-            </BottomSheetModalProvider>
-          </APIProvider>
-        </ThemeProvider>
-      </KeyboardProvider>
+      {isExpoGo
+        ? (
+            <React.Fragment>
+              <ThemeProvider value={theme}>
+                <APIProvider>
+                  <BottomSheetModalProvider>
+                    {children}
+                    <FlashMessage position="top" />
+                  </BottomSheetModalProvider>
+                </APIProvider>
+              </ThemeProvider>
+            </React.Fragment>
+          )
+        : (
+            <KeyboardProvider>
+              <ThemeProvider value={theme}>
+                <APIProvider>
+                  <BottomSheetModalProvider>
+                    {children}
+                    <FlashMessage position="top" />
+                  </BottomSheetModalProvider>
+                </APIProvider>
+              </ThemeProvider>
+            </KeyboardProvider>
+          )}
     </GestureHandlerRootView>
   );
 }
+
+// Conditionally import KeyboardProvider to avoid loading native module in Expo Go
+const KeyboardProvider = isExpoGo
+  ? React.Fragment
+  : require('react-native-keyboard-controller').KeyboardProvider;
 
 const styles = StyleSheet.create({
   container: {

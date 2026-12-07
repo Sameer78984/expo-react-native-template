@@ -1,4 +1,3 @@
-import type { BottomSheetScrollViewMethods } from '@gorhom/bottom-sheet';
 import type { BottomSheetScrollViewProps } from '@gorhom/bottom-sheet/src/components/bottomSheetScrollable/types';
 import type { KeyboardAwareScrollViewProps } from 'react-native-keyboard-controller';
 // source https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view
@@ -27,12 +26,13 @@ import Reanimated from 'react-native-reanimated';
 
 const AnimatedScrollView
   = Reanimated.createAnimatedComponent<KeyboardAwareScrollViewProps>(
-    KeyboardAwareScrollView,
+    KeyboardAwareScrollView as any,
   );
+
 const BottomSheetScrollViewComponent = createBottomSheetScrollableComponent<
-  BottomSheetScrollViewMethods,
-  BottomSheetScrollViewProps
->(SCROLLABLE_TYPE.SCROLLVIEW, AnimatedScrollView);
+  any,
+  any
+>(SCROLLABLE_TYPE.SCROLLVIEW, AnimatedScrollView as any);
 const BottomSheetKeyboardAwareScrollView = memo(BottomSheetScrollViewComponent);
 
 BottomSheetKeyboardAwareScrollView.displayName
