@@ -1,5 +1,8 @@
 # Routing
 
+> **Load when:** adding a route/screen/`(group)`, fixing navigation, or
+> working on deep links / typed-route `Href`.
+
 TL;DR: Expo Router file conventions. Routes are files under `src/app/`;
 `(app)` is the main authenticated stack; `onboarding` and `login` are
 top-level screens; providers are conditional on `isExpoGo` in `_layout.tsx`.

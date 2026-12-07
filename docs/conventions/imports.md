@@ -1,5 +1,8 @@
 # Imports
 
+> **Load when:** creating or moving files, writing an import statement, or
+> checking the native-module import rule.
+
 TL;DR: absolute imports via the `@/` alias, always. Feature-based folders. No
 relative imports, no direct native-module top-level imports.
 

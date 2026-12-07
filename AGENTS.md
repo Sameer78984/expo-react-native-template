@@ -18,9 +18,11 @@ two runtime modes from a single codebase:
 
 ## Before you write any code
 
-1. **Read `docs/`** — architecture, performance, and conventions live there. Code and
-   docs must stay 1:1; if you change a pattern the docs describe, update the doc in the
-   same commit.
+1. **Pull only the docs your task touches — do not read the whole `docs/` folder.**
+   Consult the **Docs router** table below, match your task to one or two rows, and
+   read *only* those files (and their "Load when" trigger at the top, so you can confirm
+   you picked right). Code and docs stay 1:1; if you change a pattern a doc describes,
+   update that doc in the same commit.
 2. **Check the Package Manager Log** (below) for the current decision. If it is empty,
    **ask the user** which manager to use — `bun`, `npm`, or `pnpm` — then log the
    answer and the date, and use that manager for the rest of your session.
@@ -107,34 +109,70 @@ Docs: https://docs.expo.dev/eas/index.md
   `src/lib/storage.tsx` and `src/lib/runtime.ts` (`isExpoGo`) so the Expo Go path stays
   free of native module evaluation. See `docs/architecture/hybrid-runtime.md`.
 
-## docs/ index (1:1 with code)
+## Docs router (pull-on-demand)
 
-Keep this list in sync with the `docs/` directory. When you add or rename a doc,
-update the table.
+Read **only the rows your task matches** — never the whole `docs/` tree. Most
+tasks touch 1–2 files. Each doc also carries a `> Load when: …` trigger line at
+its top, so after you open one you can confirm you grabbed the right file.
 
-| Doc | What it covers |
+| You're about to… | Read |
 |---|---|
-| [docs/README.md](docs/README.md) | How to use this folder; the 1:1 rule; what counts as "documented" |
-| [docs/architecture/overview.md](docs/architecture/overview.md) | Big-picture: two runtime modes, why the codebase is shaped this way |
-| [docs/architecture/hybrid-runtime.md](docs/architecture/hybrid-runtime.md) | `isExpoGo` detection, MMKV⇄AsyncStorage, KeyboardProvider, lazy native require |
-| [docs/architecture/data-flow.md](docs/architecture/data-flow.md) | TanStack Query server state, Zustand global state, where each belongs |
-| [docs/architecture/routing.md](docs/architecture/routing.md) | Expo Router file conventions, (app) group, screens, deep-linking |
-| [docs/performance/boilerplate.md](docs/performance/boilerplate.md) | List of performance rules the template ships with — fill in as you hit them |
-| [docs/performance/rn-best-practices.md](docs/performance/rn-best-practices.md) | FlashList vs FlatList, worklets, memoization, image caching |
-| [docs/conventions/imports.md](docs/conventions/imports.md) | `@/` alias, feature-based structure, no relative imports |
-| [docs/conventions/naming.md](docs/conventions/naming.md) | File, folder, component, hook, and route naming conventions |
-| [docs/conventions/env-vars.md](docs/conventions/env-vars.md) | `EXPO_PUBLIC_*` prefix rule, `env.ts` Zod schema, `.env.example` |
-| [docs/conventions/testing.md](docs/conventions/testing.md) | Jest 30 + RNTL setup, `jest-setup.ts`, `jest-types.d.ts`, test colocate rule |
-| [docs/release/eas-profiles.md](docs/release/eas-profiles.md) | development / preview / production EAS profiles and when to use each |
-| [docs/release/app-releasing-process.md](docs/release/app-releasing-process.md) | Bump → tag → `eas build` → `eas submit` → OTA update, step by step |
+| Understand the big picture / why it's shaped this way (onboarding, refactors that span layers) | `docs/architecture/overview.md` |
+| Touch `isExpoGo`, MMKV⇄AsyncStorage, `KeyboardProvider`, any lazy native `require`, or add a native module | `docs/architecture/hybrid-runtime.md` |
+| Add/change server state, a Zustand store, or Zod validation at the API boundary | `docs/architecture/data-flow.md` |
+| Add a route, a screen, a `(group)`, or fix navigation / deep links | `docs/architecture/routing.md` |
+| Pick a list/animation/image/memoization approach, or investigate jank / bundle size | `docs/performance/rn-best-practices.md` (+ append a hit to `docs/performance/boilerplate.md`) |
+| Create/import a file, name a folder, or check "how do we call this here?" | `docs/conventions/imports.md` and/or `docs/conventions/naming.md` |
+| Add an env var, change `env.ts`, or touch `.env*` | `docs/conventions/env-vars.md` |
+| Add a test, fix a failing suite, or add a jest mock | `docs/conventions/testing.md` |
+| Configure an EAS build / prebuild / icon badge / env profile | `docs/release/eas-profiles.md` |
+| Release / bump / tag / submit / OTA update | `docs/release/app-releasing-process.md` |
+
+Cross-cutting shortcuts:
+
+- **Only one doc is enough** for the task → stop, don't open siblings "just in
+  case."
+- **Genuinely multi-layer task** (e.g. new feature = new route + store + form +
+  tests) → open the matching rows for each layer: typically `routing` +
+  `data-flow` + `imports`/`naming` + `testing`.
+- **Not sure which row?** Open `docs/architecture/overview.md` first — its
+  "Layer map" section links the right sibling for your concern, then load that.
+- **Adding/renaming a doc** → update this router table and add a `> Load when:`
+  trigger line to the doc, in the same commit.
+
+## docs/ file map
+
+Full list of files (kept in sync with `docs/`; the router above is how you
+*choose* among them). When you add or rename a doc, update both this list and
+the router table.
+
+| Doc | One-line summary |
+|---|---|
+| `docs/README.md` | How to use this folder; the 1:1 rule; what counts as "documented" |
+| `docs/architecture/overview.md` | Big picture: two runtime modes, why the codebase is shaped this way |
+| `docs/architecture/hybrid-runtime.md` | `isExpoGo`, MMKV⇄AsyncStorage, KeyboardProvider, lazy native require |
+| `docs/architecture/data-flow.md` | TanStack Query server state, Zustand global state, Zod boundaries |
+| `docs/architecture/routing.md` | Expo Router file conventions, `(app)` group, screens, deep-linking |
+| `docs/performance/boilerplate.md` | Checklist of perf rules the template ships with — append as you hit them |
+| `docs/performance/rn-best-practices.md` | FlashList vs FlatList, worklets, memoization, image caching |
+| `docs/conventions/imports.md` | `@/` alias, feature folders, no relative imports, native-import rule |
+| `docs/conventions/naming.md` | File/folder/component/hook/route/env naming conventions |
+| `docs/conventions/env-vars.md` | `EXPO_PUBLIC_*` rule, `env.ts` Zod schema, `.env.example` |
+| `docs/conventions/testing.md` | Jest 30 + RNTL setup, `jest-setup.ts`, `jest-types.d.ts`, mocks |
+| `docs/release/eas-profiles.md` | development / preview / production EAS profiles, icon badges |
+| `docs/release/app-releasing-process.md` | Bump → tag → `eas build` → `eas submit` → OTA update |
 
 ## Doc-writing rules
 
 1. One topic per file. If a doc grows past ~300 lines, split it and link the pieces.
-2. Start every doc with a one-line "TL;DR" a future agent can read in under 10 seconds.
+2. Start every doc with a `> **Load when: …**` trigger line (one line, 10 words
+   or less per clause) so an agent opening it in isolation can confirm it picked
+   the right file — then a one-line TL;DR it can read in under 10 seconds.
 3. Every doc must have a "Last verified against" section listing the `expo` /
    `react-native` / `bun` versions you confirmed the doc against, with a date.
 4. If a doc describes code that no longer matches, delete or rewrite the doc — do not
    leave a stale doc standing; a stale doc is worse than no doc.
-5. Update the "docs/ index" table in this file in the same commit that adds or renames
-   a doc.
+5. **Adding/renaming a doc:** update the **Docs router** table *and* the `docs/`
+   file map in this file, in the same commit.
+6. Keep docs narrow enough that the router sends you to one file per task. If a
+   row in the router keeps pointing at two files, split that topic.

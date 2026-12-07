@@ -1,5 +1,8 @@
 # Env Vars
 
+> **Load when:** adding or renaming an `EXPO_PUBLIC_*` var, editing `env.ts`,
+> or touching any `.env*` file.
+
 TL;DR: `EXPO_PUBLIC_*` for anything the app reads; `env.ts` is a Zod schema
 that crashes the app on missing required vars in strict mode; `.env.example`
 is the template — never commit real secrets.

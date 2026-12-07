@@ -1,5 +1,8 @@
 # App Releasing Process
 
+> **Load when:** bumping the version, tagging, running `eas build`/`eas
+> submit`, or doing an OTA update.
+
 TL;DR: bump version → tag → `eas build --profile production` → store review →
 `eas submit` → ship; JS-only follow-ups go through `eas update` (OTA).
 

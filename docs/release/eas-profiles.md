@@ -1,5 +1,8 @@
 # EAS Profiles
 
+> **Load when:** configuring an EAS build/prebuild, the icon badge, an
+> environment profile, or choosing a `--profile`.
+
 TL;DR: three profiles in `eas.json` — development, preview, production.
 Pick the profile that matches `EXPO_PUBLIC_APP_ENV`; the icon badge in
 `app.config.ts` follows the same variable, so the app you build looks the

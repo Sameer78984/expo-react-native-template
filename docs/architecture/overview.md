@@ -1,5 +1,9 @@
 # Architecture Overview
 
+> **Load when:** onboarding to the codebase, a refactor spans more than one
+> layer, or you're unsure which sibling doc covers your concern (this doc's
+> Layer map points at the right one).
+
 TL;DR: one codebase, two runtime modes — Expo Go (zero native compilation, fast
 prototyping) and native dev-client/production (C++/Nitro MMKV,
 react-native-keyboard-controller, per-environment icon badges) — selected at

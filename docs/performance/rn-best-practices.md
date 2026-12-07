@@ -1,5 +1,8 @@
 # React Native / Expo Best Practices
 
+> **Load when:** picking a list/animation/image/memoization approach, or
+> investigating jank or bundle size.
+
 TL;DR: list vs. animation vs. image vs. memoization — which tool for which job,
 in this project.
 

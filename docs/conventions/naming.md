@@ -1,5 +1,8 @@
 # Naming
 
+> **Load when:** naming a new file, folder, component, hook, route, env var,
+> or storage key — or when lint complains about a name.
+
 TL;DR: kebab-case files, PascalCase components, `use`-prefixed hooks,
 feature folders named after the domain noun, env vars `EXPO_PUBLIC_*`.
 

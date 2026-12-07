@@ -104,7 +104,9 @@ bun run build:production:ios        # EAS production build
   reuse it for that session
 - ✅ **DO** keep `docs/` 1:1 with the code: any new pattern, feature folder,
   env var, or EAS profile ships with a doc update in the same commit
-- ✅ **DO** read `docs/` and `AGENTS.md` before implementing a new pattern, so
-  a future agent can take over without re-deriving the design
+- ✅ **DO** pull docs on demand — match your task to a row in the **Docs
+  router** in `AGENTS.md` and read only the 1–2 files it points to (never the
+  whole `docs/` tree), so a future agent can take over without re-deriving the
+  design or wasting context
 - ❌ **DO NOT** modify `android/` or `ios/` directly (use Expo config plugins)
 - ❌ **DO NOT** use `npm`, `yarn`, or `pnpm` without first asking the user

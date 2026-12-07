@@ -1,5 +1,8 @@
 # Performance — Boilerplate
 
+> **Load when:** logging a performance hit you just fixed (append a checkbox
+> entry). For *choosing* a technique, open `rn-best-practices.md` first.
+
 TL;DR: this is a checklist, not a finished essay. Each entry is a rule the
 template ships with (or a trap that already bit us) — fill in the details as
 you hit them. Keep entries short; link to a source doc when the detail lives

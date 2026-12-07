@@ -1,5 +1,9 @@
 # Hybrid Runtime
 
+> **Load when:** touching `isExpoGo`, the MMKV⇄AsyncStorage seam, the
+> `KeyboardProvider` / `KeyboardAwareScrollView` fallback, a lazy native
+> `require`, or adding any new native module.
+
 TL;DR: `isExpoGo` from `src/lib/runtime.ts` is the single runtime switch. MMKV and
 react-native-keyboard-controller are lazy-required only when it is false, so the Expo
 Go path never evaluates native modules.

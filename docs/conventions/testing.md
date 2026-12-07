@@ -1,5 +1,8 @@
 # Testing
 
+> **Load when:** adding a test, debugging a failing suite, or adding a jest
+> mock (including for a new native-backed package).
+
 TL;DR: Jest 30 + `jest-expo` + React Native Testing Library; `jest-setup.ts`
 boots the i18n + theme module side effects; `jest-types.d.ts` makes the Jest
 globals type-check; tests colocate next to the source.

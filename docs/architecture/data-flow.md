@@ -1,5 +1,8 @@
 # Data Flow
 
+> **Load when:** adding or changing server state (TanStack Query), a Zustand
+> store, or the Zod validation boundary at the API layer.
+
 TL;DR: server state → TanStack Query (`react-query-kit`), client global state →
 Zustand, validated request/response → Zod. Never mix them: if a value comes from
 the network, it's Query; if it's set by a user action, it's Zustand.
