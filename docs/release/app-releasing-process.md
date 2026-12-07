@@ -34,6 +34,10 @@ TL;DR: bump version → tag → `eas build --profile production` → store revie
 
 ## What NOT to do
 
+- **Never put AI attribution in commit messages or PRs.** No
+  `Co-Authored-By: Claude`, no bot/assistant signatures, no "generated with …"
+  footers. This project is hard-ruled in `AGENTS.md` (Rules): commits are
+  authored by the human developer only.
 - Don't run `npm publish` / `bun publish` — `package.json` is
   `"private": true` and the app ships through the stores, not a package
   registry.

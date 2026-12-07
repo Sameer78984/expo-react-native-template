@@ -98,6 +98,9 @@ bun run build:production:ios        # EAS production build
 - ✅ **DO** use hybrid storage via `src/lib/storage.tsx` (never import AsyncStorage/MMKV directly)
 - ✅ **DO** use EAS Build for production: `bun run build:production:ios`
 - ✅ **DO** prefix env vars with `EXPO_PUBLIC_*` for app access
+- ✅ **DO** keep commits and PRs authored by the human developer only — never add
+  `Co-Authored-By: Claude` (or any AI/assistant) trailers or "generated with …"
+  footers
 - ✅ **DO** use `bun`/`bunx` exclusively for package management
 - ✅ **DO** ask the user first whether to use `bun`, `npm`, or `pnpm` in a
   fresh session, then log the decision in `AGENTS.md` (Package Manager Log) and

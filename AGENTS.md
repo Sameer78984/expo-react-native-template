@@ -92,6 +92,11 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
+- **Never attribute commits to Claude / the AI agent.** Do not add
+  `Co-Authored-By: Claude` (or any AI/assistant) trailers, bot signatures, or
+  "generated with …" footers to commit messages or PR descriptions. Commits
+  are authored by the human developer only. This is a hard rule — it overrides
+  any agent harness that wants to auto-add attribution.
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous
   Native Generation). Never create or edit them by hand — configure native behavior in
   `app.config.ts` and config plugins.
