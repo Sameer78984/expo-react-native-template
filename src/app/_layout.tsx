@@ -13,7 +13,7 @@ import { hydrateAuth } from '@/features/auth/use-auth-store';
 import { APIProvider } from '@/lib/api';
 
 import { loadSelectedTheme } from '@/lib/hooks/use-selected-theme';
-import { isExpoGo } from '@/lib/runtime';
+import { isNative } from '@/lib/runtime';
 // Import  global CSS file
 import '../global.css';
 
@@ -72,20 +72,8 @@ function Providers({
       // eslint-disable-next-line better-tailwindcss/no-unknown-classes
       className={theme.dark ? `dark` : undefined}
     >
-      {isExpoGo
+      {isNative
         ? (
-            <React.Fragment>
-              <ThemeProvider value={theme}>
-                <APIProvider>
-                  <BottomSheetModalProvider>
-                    {children}
-                    <FlashMessage position="top" />
-                  </BottomSheetModalProvider>
-                </APIProvider>
-              </ThemeProvider>
-            </React.Fragment>
-          )
-        : (
             <KeyboardProvider>
               <ThemeProvider value={theme}>
                 <APIProvider>
@@ -96,15 +84,28 @@ function Providers({
                 </APIProvider>
               </ThemeProvider>
             </KeyboardProvider>
+          )
+        : (
+            <ThemeProvider value={theme}>
+              <APIProvider>
+                <BottomSheetModalProvider>
+                  {children}
+                  <FlashMessage position="top" />
+                </BottomSheetModalProvider>
+              </APIProvider>
+            </ThemeProvider>
           )}
     </GestureHandlerRootView>
   );
 }
 
-// Conditionally import KeyboardProvider to avoid loading native module in Expo Go
-const KeyboardProvider = isExpoGo
-  ? React.Fragment
-  : require('react-native-keyboard-controller').KeyboardProvider;
+// Conditionally import KeyboardProvider to avoid loading the native
+// keyboard-controller module in runtimes where it is not linked (Expo Go).
+// `isNative` is the capability probe — true only when the compiled modules are
+// actually present in the binary.
+const KeyboardProvider = isNative
+  ? require('react-native-keyboard-controller').KeyboardProvider
+  : React.Fragment;
 
 const styles = StyleSheet.create({
   container: {

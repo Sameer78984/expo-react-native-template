@@ -22,14 +22,18 @@ globals type-check; tests colocate next to the source.
 
 - `jest-setup.ts` — mocks, in order:
   1. `@react-native-async-storage/async-storage` → its official
-     `jest/async-storage-mock` (the hybrid storage's Expo Go path uses
+     `jest/async-storage-mock` (the hybrid storage's fallback path uses
      AsyncStorage at module load; without this mock every suite that imports
-     `src/lib/storage.tsx` dies with "NativeModule: AsyncStorage is null").
+     `src/lib/storage/` dies with "NativeModule: AsyncStorage is null").
   2. `react-native-worklets` + `react-native-reanimated` → plain-View
      passthrough (Reanimated has no native runtime in Jest).
   3. `expo-localization` → static `en-US` locale.
-  4. `react-native-mmkv` → in-memory MMKV-shaped stub (so the native path's
-     types check without the C++ binary).
+  4. `react-native-mmkv` → in-memory MMKV-shaped stub with the full
+     **`StorageLike` surface** (`set`/`getString`/`getNumber`/`getBoolean`/
+     `getBuffer`/`contains`/`remove`/`clearAll`/`getAllKeys`/
+     `addOnValueChangedListener`) so the native path's types check without
+     the C++ binary. Extend the stub alongside any `StorageLike` changes in
+     `src/lib/storage/types.ts`.
   Also imports the i18n module so the `i18n.init` side effect runs before
   tests, and sets up `global.window`.
 
@@ -45,9 +49,16 @@ globals type-check; tests colocate next to the source.
 - Colocate: `button.tsx` → `button.test.tsx` in the same folder.
 - Feature tests: `src/features/<name>/__tests__/` when a test needs to mock
   feature-level seams (api, store).
-- Storage in tests: the hybrid `storage` (src/lib/storage.tsx) works in the
-  test environment via its AsyncStorage/fallback path — you do not need to
-  mock MMKV.
+- Storage in tests: the hybrid `storage` (`src/lib/storage/`) resolves to the
+  fallback adapter under Jest — no MMKV mock needed for the live instance.
+  To exercise specific backends directly, use `initStorage('native' |
+  'fallback' | 'missing')` (see `src/lib/storage/storage.test.ts`).
+- Runtime detection: `classifyRuntime` is a pure function — feed it signal
+  objects (`src/lib/runtime.test.ts`) to test every environment without
+  mocking the live module. When you need to flip `isNative` per render in a
+  component test, mock `@/lib/runtime` with **getters** over a mutable
+  holder, then `jest.resetModules()` + re-`require()` the component
+  (`src/components/ui/keyboard-aware-scroll-view.test.tsx` shows the pattern).
 - Network in tests: mock at the TanStack Query boundary (`QueryClient` with
   a test provider), never mock `axios`/fetch globally.
 

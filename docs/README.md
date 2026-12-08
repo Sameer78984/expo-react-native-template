@@ -24,6 +24,10 @@ files its task needs, never the whole tree. Code and docs must stay **1:1**.
 - `performance/` — rules and notes that keep the app fast
 - `conventions/` — the "we do it this way" stuff (imports, naming, env, tests)
 - `release/` — build, ship, and update the app
+- `EXPO_RUNTIME_ARCHITECTURE.md` — the dual-runtime (Expo Go ⇄ native) design,
+  kept at the docs root because it is cross-cutting: it owns detection,
+  storage isolation, fail-loud behavior, rebuild triggers, and how to test
+  both runtimes. Pairs with `architecture/hybrid-runtime.md` (the seams).
 
 ## The 1:1 rule
 

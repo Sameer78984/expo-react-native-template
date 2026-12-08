@@ -41,14 +41,19 @@
 
 This app runs in **two modes** from the same codebase:
 
-- **Instant Expo Go Mode (`bun start`):** zero native compilation. Automatically falls back
+- **Instant Expo Go Mode (`bun run start:go`):** zero native compilation. Automatically falls back
   to `AsyncStorage` and standard `ScrollView` inside Expo Go 58.
-- **Full Native Dev Client Mode (`bun android` / `bun ios` / `bun run start:dev`):** compiles
+- **Full Native Dev Client Mode (`bun android` / `bun ios` / `bun run start:native`):** compiles
   the native binary with C++/Nitro **MMKV** persistence, **react-native-keyboard-controller**,
   and multi-environment app icon badges.
 
-The runtime switch is automatic — `src/lib/runtime.ts` (`isExpoGo`) decides which storage
-backend and keyboard provider to use at boot. No app code changes between modes.
+The runtime switch is automatic — `src/lib/runtime.ts` runs a capability probe for the
+Nitro TurboModule (`TurboModuleRegistry.get('NitroModules')`) and exposes `isNative` to every
+hybrid seam. Native packages are physically isolated in adapter files (`src/lib/storage/native.ts`
+is the only file that imports MMKV) that are lazy-required only when the probe passes, so Expo Go
+never evaluates them — and a compiled build missing its native modules **fails loudly at boot**
+instead of silently downgrading to `AsyncStorage`. No app code changes between modes.
+Design details: [`docs/EXPO_RUNTIME_ARCHITECTURE.md`](./docs/EXPO_RUNTIME_ARCHITECTURE.md).
 
 ---
 
@@ -69,8 +74,9 @@ backend and keyboard provider to use at boot. No app code changes between modes.
 
    - **Instant Expo Go (no native build):**
      ```bash
-     bun start
+     bun run start:go
      ```
+     *(or plain `bun start`)*
    - **Full native dev client (MMKV + keyboard-controller + icon badges):**
      ```bash
      # Android
@@ -81,8 +87,9 @@ backend and keyboard provider to use at boot. No app code changes between modes.
 
 4. **Start Metro for subsequent sessions** (once the dev client is installed):
    ```bash
-   bun run start:dev
+   bun run start:native
    ```
+   *(or `bun run start:dev` — same flag, dev-client mode)*
 
 ---
 
@@ -119,8 +126,8 @@ Override any value by editing `.env.<APP_ENV>` (validated by Zod in `env.ts`).
 │   ├── features/         # Feature modules — auth, feed, settings, onboarding
 │   ├── components/ui/    # Reusable UI primitives + keyboard-aware fallbacks
 │   ├── lib/
-│   │   ├── runtime.ts    # isExpoGo detection (Expo Go vs. native dev client)
-│   │   ├── storage.tsx   # Hybrid MMKV ⇄ AsyncStorage storage
+│   │   ├── runtime.ts    # Runtime detection: capability probe (isNative / isExpoGo / isStoreClient)
+│   │   ├── storage/      # Hybrid storage: native (MMKV) + expo-go (AsyncStorage) adapters
 │   │   ├── i18n/         # i18next setup, language switching
 │   │   └── api/          # Axios client, TanStack Query helpers
 │   └── translations/     # JSON localization files (en, ar — add more)
@@ -137,7 +144,9 @@ Override any value by editing `.env.<APP_ENV>` (validated by Zod in `env.ts`).
 | Command | Description |
 | :--- | :--- |
 | `bun start` | Start in **Expo Go** mode (fast prototyping) |
+| `bun run start:go` | Alias — force the Expo Go QR flow |
 | `bun run start:dev` | Start Metro for a **custom dev client** build |
+| `bun run start:native` | Alias for `start:dev` — dev-client mode |
 | `bun android` / `bun ios` | Compile & run the native development build |
 | `bun run start:preview` | Start with `preview` env vars |
 | `bun run start:production` | Start with `production` env vars |
@@ -148,6 +157,20 @@ Override any value by editing `.env.<APP_ENV>` (validated by Zod in `env.ts`).
 | `bun run test` | Run Jest unit tests |
 | `bun run check-all` | lint + type-check + translation lint + tests |
 | `bun run doctor` | Run `expo-doctor` SDK 58 health check |
+
+---
+
+## 🛟 Troubleshooting
+
+| Symptom | Cause | Fix |
+| :--- | :--- | :--- |
+| `ModuleNotFoundError: Native module NitroModules ... not found` (boot crash) | Running a dev-client/standalone build whose binary is missing the Nitro C++ modules — or the crash is now a **deliberate fail-loud throw** from `src/lib/storage/index.ts` | Rebuild the native app: `bun android` / `bun ios` locally, or `eas build --profile development`. In Expo Go this error must *never* appear — if it does, a native package leaked out of its adapter file (see next row). |
+| `[storage] … build is missing the native MMKV (Nitro) module` | A compiled build booted without Nitro linked in (stale/old binary, failed prebuild, or dev client installed from a build that predates MMKV) | Rebuild as above. Do **not** patch the app to "fall back to AsyncStorage" in a compiled build — the fail-loud error is by design. |
+| Expo Go crash at boot mentioning a native module | A native-only package (`react-native-mmkv`, `react-native-keyboard-controller`, …) was imported at module top-level instead of through a gated seam | Import through `src/lib/storage/` (storage) or the `isNative`-gated seams (keyboard). `src/lib/storage/native.ts` must stay the only MMKV import, lazy-required behind the capability probe. |
+| Stale JS after switching between `start:go` and `start:native` | Metro cache / Expo Go still serving the old bundle | `bunx expo start -c` (clear Metro cache); in Expo Go: long-press the QR → reload, or shake → "Reload". Wipe the dev-client build if it persists. |
+| Native build / linking failure after dependency changes | Pods / gradle out of sync with `package.json` | `bun prebuild` (regenerates `android/` / `ios/` via CNG — never hand-edit those folders), then `bun android` / `bun ios`. For cloud builds: `bunx eas-cli build --profile development`. |
+| `checkCppVersion` throw: worklets JS/native version mismatch | `react-native-worklets` JS floated to `0.14+` while Expo Go 58 ships native `0.13.0` | Keep the top-level pin on `0.13.x` (`expo.install.exclude` guards it). See "Worklets must stay on 0.13.x" in `docs/architecture/hybrid-runtime.md`. |
+| `expo-doctor` false failures under Bun | `expo-doctor` shells out to `npm explain`, which can't read the Bun-managed tree | Treat `npm explain` failures as Bun false negatives; verify real issues with `bunx expo install --check` and the lockfile. |
 
 ---
 

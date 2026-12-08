@@ -5,7 +5,9 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start --go",
+    "start:go": "expo start --go",
     "start:dev": "expo start --dev-client",
+    "start:native": "expo start --dev-client",
     "android": "expo run:android",
     "prebuild": "bunx expo prebuild",
     "ios": "expo run:ios",

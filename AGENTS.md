@@ -13,8 +13,8 @@ two runtime modes from a single codebase:
 
 | Mode | Command | Native modules active |
 |---|---|---|
-| Expo Go | `bun start` | AsyncStorage + standard ScrollView (fallbacks) |
-| Dev client / production | `bun android`, `bun ios`, `bun run start:dev` | C++/Nitro MMKV + react-native-keyboard-controller + icon badges |
+| Expo Go | `bun start` / `bun run start:go` | AsyncStorage + standard ScrollView (fallbacks) |
+| Dev client / production | `bun android`, `bun ios`, `bun run start:native` | C++/Nitro MMKV + react-native-keyboard-controller + icon badges |
 
 ## Before you write any code
 
@@ -59,7 +59,9 @@ with no decision logged, so their first agent asks the first user.
 
 ```bash
 bun start               # Expo Go mode (fast prototyping)
+bun run start:go        # alias: force the Expo Go QR flow
 bun run start:dev       # Metro for a custom dev-client build
+bun run start:native    # alias: Metro for a dev-client build
 bun android | bun ios   # Compile & run native dev build
 bun run lint            # ESLint
 bun run type-check      # tsc --noEmit
@@ -109,10 +111,18 @@ Docs: https://docs.expo.dev/eas/index.md
   EAS profile, or any change to a pattern this file (or `docs/`) describes gets a
   matching doc update in the same commit. If the doc can't be updated because it
   doesn't exist yet, create the stub under `docs/` and fill it in.
-- **Hybrid runtime rule:** never import `react-native-mmkv` or
-  `react-native-keyboard-controller` directly at module top-level; always go through
-  `src/lib/storage.tsx` and `src/lib/runtime.ts` (`isExpoGo`) so the Expo Go path stays
-  free of native module evaluation. See `docs/architecture/hybrid-runtime.md`.
+- **Hybrid runtime rule:** never import `react-native-mmkv`,
+  `react-native-nitro-modules`, or `react-native-keyboard-controller` at
+  module top-level. Storage goes through `src/lib/storage/` (the public API
+  in `src/lib/storage/index.ts`; `native.ts` is the only file allowed to
+  touch MMKV and is lazy-required behind the probe). Keyboard goes through
+  `src/components/ui/keyboard-aware-scroll-view.tsx` (and the gated
+  `KeyboardProvider` in `src/app/_layout.tsx`). Every hybrid seam reads
+  `isNative` from `src/lib/runtime.ts` (capability probe), never scattered
+  checks. A compiled build missing the native modules must **fail loud**
+  (`initStorage` throws) — never silently fall back to AsyncStorage.
+  See `docs/architecture/hybrid-runtime.md` and
+  `docs/EXPO_RUNTIME_ARCHITECTURE.md`.
 
 ## Docs router (pull-on-demand)
 
@@ -123,7 +133,8 @@ its top, so after you open one you can confirm you grabbed the right file.
 | You're about to… | Read |
 |---|---|
 | Understand the big picture / why it's shaped this way (onboarding, refactors that span layers) | `docs/architecture/overview.md` |
-| Touch `isExpoGo`, MMKV⇄AsyncStorage, `KeyboardProvider`, any lazy native `require`, or add a native module | `docs/architecture/hybrid-runtime.md` |
+| Touch `isNative`/`isExpoGo`/`hasNativeModules`, MMKV⇄AsyncStorage, `KeyboardProvider`, any lazy native `require`, or add a native module | `docs/architecture/hybrid-runtime.md` |
+| Design or debug the dual-runtime model itself (detection matrix, storage isolation, fail-loud, rebuild triggers, testing both runtimes) | `docs/EXPO_RUNTIME_ARCHITECTURE.md` |
 | Add/change server state, a Zustand store, or Zod validation at the API boundary | `docs/architecture/data-flow.md` |
 | Add a route, a screen, a `(group)`, or fix navigation / deep links | `docs/architecture/routing.md` |
 | Pick a list/animation/image/memoization approach, or investigate jank / bundle size | `docs/performance/rn-best-practices.md` (+ append a hit to `docs/performance/boilerplate.md`) |
@@ -155,7 +166,8 @@ the router table.
 |---|---|
 | `docs/README.md` | How to use this folder; the 1:1 rule; what counts as "documented" |
 | `docs/architecture/overview.md` | Big picture: two runtime modes, why the codebase is shaped this way |
-| `docs/architecture/hybrid-runtime.md` | `isExpoGo`, MMKV⇄AsyncStorage, KeyboardProvider, lazy native require |
+| `docs/architecture/hybrid-runtime.md` | `isNative`/capability probe, MMKV⇄AsyncStorage, KeyboardProvider, lazy native require |
+| `docs/EXPO_RUNTIME_ARCHITECTURE.md` | Dual-runtime design: detection matrix, storage isolation, fail-loud, rebuild triggers, testing both runtimes |
 | `docs/architecture/data-flow.md` | TanStack Query server state, Zustand global state, Zod boundaries |
 | `docs/architecture/routing.md` | Expo Router file conventions, `(app)` group, screens, deep-linking |
 | `docs/performance/boilerplate.md` | Checklist of perf rules the template ships with — append as you hit them |

@@ -1,18 +1,19 @@
 import type { ScrollViewProps } from 'react-native';
 import { ScrollView } from 'react-native';
-import { isExpoGo } from '@/lib/runtime';
+import { isNative } from '@/lib/runtime';
 
 /**
- * KeyboardAwareScrollView wrapper that falls back to a standard ScrollView in
- * Expo Go. In native dev-client / production builds it uses the
- * react-native-keyboard-controller KeyboardAwareScrollView (loaded lazily so the
- * Nitro/C++ module is never evaluated inside Expo Go).
+ * KeyboardAwareScrollView wrapper that falls back to a standard ScrollView when
+ * the native modules are not linked (Expo Go / web). In native dev-client /
+ * production builds it uses the react-native-keyboard-controller
+ * KeyboardAwareScrollView (loaded lazily so the Nitro/C++ module is never
+ * evaluated on the Expo Go path).
  */
 export function KeyboardAwareScrollView(props: ScrollViewProps) {
-  if (isExpoGo)
+  if (!isNative)
     return <ScrollView {...props} />;
 
-  // Lazy-load the native module only in dev builds
+  // Lazy-load the native module only where the capability probe passed
   const { KeyboardAwareScrollView: NativeKeyboardAwareScrollView }
     = require('react-native-keyboard-controller');
 

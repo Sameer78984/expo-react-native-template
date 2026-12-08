@@ -46,15 +46,20 @@ src/features/auth/
 ## Native-module import rule
 
 Never top-level-import a native-only package (`react-native-mmkv`,
-`react-native-keyboard-controller`, `react-native-restart`). Go through the
-hybrid seams:
+`react-native-nitro-modules`, `react-native-keyboard-controller`,
+`react-native-restart`). Go through the hybrid seams:
 
-- storage → `src/lib/storage.tsx`
+- storage → `src/lib/storage/` (public API `src/lib/storage/index.ts`;
+  `native.ts` is the only file allowed to import MMKV, and it is
+  lazy-required behind the capability probe)
 - keyboard → `src/components/ui/keyboard-aware-scroll-view.tsx`
-- restart → lazy `require()` guarded by `!isExpoGo` (and only in native
+- restart → lazy `require()` guarded by `isNative` (and only in native
   code paths)
 
-Details: [../architecture/hybrid-runtime.md](../architecture/hybrid-runtime.md).
+Every hybrid seam reads `isNative` from `src/lib/runtime.ts` (capability
+probe for the Nitro TurboModule), not scattered checks. Details:
+[../architecture/hybrid-runtime.md](../architecture/hybrid-runtime.md) and
+[../EXPO_RUNTIME_ARCHITECTURE.md](../EXPO_RUNTIME_ARCHITECTURE.md).
 
 ---
 Last verified against: `react-native@0.88.1`, `expo@^58.0.0`, `bun@1.x` —

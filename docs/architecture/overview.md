@@ -13,29 +13,34 @@ runtime, not at build time.
 
 | | Expo Go | Dev client / production |
 |---|---|---|
-| Start | `bun start` | `bun android` / `bun ios` / `bun run start:dev` |
+| Start | `bun start` / `bun run start:go` | `bun android` / `bun ios` / `bun run start:native` |
 | Native compilation | none | yes (C++/Nitro modules compiled in) |
 | Storage | in-memory Map + AsyncStorage | MMKV (`react-native-mmkv`) |
-| Keyboard | standard `ScrollView` + `onLayout` | `KeyboardProvider` + `KeyboardAwareScrollView` |
-| Detect | `isExpoGo === true` in `src/lib/runtime.ts` | `isExpoGo === false` |
+| Keyboard | standard `ScrollView` | `KeyboardProvider` + `KeyboardAwareScrollView` |
+| Detect | `isExpoGo === true` in `src/lib/runtime.ts` | `isNative === true` (seams read this) |
 
-The decision is made once, at module load, by `src/lib/runtime.ts`:
-`isExpoGo` checks `Constants.executionEnvironment` (Expo Go reports
-`ExecutionEnvironment.StoreClient`). Every hybrid seam in the codebase reads that
-single boolean. There is no environment variable, no build flag, no app-code
-difference between the two modes.
+The decision is made once, at module load, by `src/lib/runtime.ts`, using
+**two signals**: `Constants.executionEnvironment` (managed vs. compiled) and a
+capability probe — `TurboModuleRegistry.get('NitroModules')` — that confirms the
+Nitro C++ modules are actually linked into the running binary (they are in a
+dev-client/standalone build, and never in Expo Go). Every hybrid seam reads the
+derived `isNative` boolean; a compiled build where the probe fails gets
+`storageBackend === 'missing'` and the storage entry point **throws** instead of
+silently downgrading. There is no environment variable, no build flag, no
+app-code difference between the two modes.
 
 ## Why this shape
 
 - **Instant prototyping.** `bun start` works on a fresh machine with no Xcode /
   Android Studio, because nothing native is required on the Expo Go path.
-- **No dead code in production.** Native modules are `require()`d lazily — only
-  evaluated when `isExpoGo` is false — so the Expo Go path never touches
-  `react-native-mmkv` or `react-native-keyboard-controller` at all.
+- **No dead code in production.** Native-only packages are physically isolated
+  in adapter files (`src/lib/storage/native.ts` is the sole MMKV import) that
+  are `require()`d lazily — only when `isNative` is true — so the Expo Go path
+  never evaluates `react-native-mmkv` or `react-native-keyboard-controller`.
 - **Same tests in both modes.** The storage layer exposes one API
-  (`SyncStorage` in `src/lib/storage.tsx`); the MMKV and AsyncStorage
-  implementations are interchangeable, so component tests don't care which one
-  is underneath.
+  (`src/lib/storage/index.ts`); the MMKV and AsyncStorage adapters are
+  interchangeable behind it, so component tests don't care which one is
+  underneath.
 
 ## Layer map
 
@@ -43,14 +48,15 @@ difference between the two modes.
 src/app/            routes (Expo Router) — _layout.tsx mounts providers conditionally
 src/features/       feature modules (auth, feed, settings are EXAMPLES)
 src/components/ui/  UI kit — button, input, modal, keyboard-aware-scroll-view, …
-src/lib/            runtime.ts, storage.tsx, api, auth, i18n
+src/lib/            runtime.ts, storage/ (native + expo-go adapters), api, auth, i18n
 src/translations/   i18next resources (en.json, ar.json)
 env.ts              Zod-validated env; derives NAME/SCHEME/BUNDLE_ID/PACKAGE from package.json
 app.config.ts       Dynamic Expo config (CNG) + environment icon badges
 ```
 
-Deep dive: [hybrid-runtime.md](hybrid-runtime.md), [data-flow.md](data-flow.md),
-[routing.md](routing.md).
+Deep dive: [hybrid-runtime.md](hybrid-runtime.md),
+[../EXPO_RUNTIME_ARCHITECTURE.md](../EXPO_RUNTIME_ARCHITECTURE.md),
+[data-flow.md](data-flow.md), [routing.md](routing.md).
 
 ---
-Last verified against: `expo@^58.0.0`, `react-native@0.88.1`, `bun@1.x` — 2026-12-07
+Last verified against: `expo@^58.0.0`, `react-native@0.88.1`, `bun@1.x` — 2026-12-08
