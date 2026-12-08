@@ -33,7 +33,9 @@ describe('loginForm Form ', () => {
     const passwordInput = screen.getByTestId('password-input');
 
     await user.type(emailInput, 'yyyyy');
-    emailInput.props.onBlur(); // Manually trigger blur to set touched state
+    React.act(() => {
+      emailInput.props.onBlur(); // Manually trigger blur to set touched state
+    });
     await user.type(passwordInput, 'test');
     await user.press(button);
 
